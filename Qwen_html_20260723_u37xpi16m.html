@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автомузей — Ferrari F40</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #13131a;
+            --bg-card: #1a1a24;
+            --accent: #d4142a;
+            --accent-hover: #ff1e3a;
+            --text-primary: #f0f0f5;
+            --text-secondary: #9a9aa8;
+            --border: #2a2a38;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Шапка */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+            letter-spacing: 2px;
+            cursor: pointer;
+        }
+
+        .nav {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav button {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        .nav button:hover {
+            background: var(--bg-card);
+            color: var(--accent);
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+            min-width: 250px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(212, 20, 42, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        .search-results-count {
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Страницы */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: radial-gradient(ellipse at center, rgba(212, 20, 42, 0.15), transparent 70%);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin-bottom: 2rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 20, 42, 0.4);
+        }
+
+        /* Секции */
+        .section {
+            padding: 4rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-heading {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .section-heading::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 3px;
+            background: var(--accent);
+            margin: 1rem auto;
+        }
+
+        .section-description {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Каталог */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .car-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .car-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(212, 20, 42, 0.2);
+        }
+
+        .car-card.hidden {
+            display: none;
+        }
+
+        .car-card.no-results {
+            display: none;
+        }
+
+        .car-3d-container {
+            width: 100%;
+            height: 220px;
+            background: radial-gradient(circle at center, #1f1f2a, #0a0a0f);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .car-3d-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        .car-info {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .car-name {
+            font-size: 1.4rem;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+
+        .car-year {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+        }
+
+        .car-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            flex: 1;
+        }
+
+        .car-specs-mini {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .spec-mini {
+            background: var(--bg-secondary);
+            padding: 0.5rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .spec-mini-label {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            display: block;
+        }
+
+        .spec-mini-value {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .view-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .view-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Страница машины */
+        .car-detail-hero {
+            min-height: 50vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4rem 2rem;
+            background: radial-gradient(ellipse at center, rgba(212, 20, 42, 0.15), transparent 70%);
+        }
+
+        .car-detail-hero h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 0.5rem;
+        }
+
+        .car-detail-hero .year {
+            color: var(--accent);
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .car-detail-hero .tagline {
+            color: var(--text-secondary);
+            max-width: 700px;
+            font-size: 1.1rem;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .spec-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .spec-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .spec-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .spec-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .detail-3d {
+            width: 100%;
+            height: 400px;
+            background: radial-gradient(circle at center, #1f1f2a, #0a0a0f);
+            border-radius: 12px;
+            margin: 2rem 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .detail-3d canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        .description-block {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin: 2rem 0;
+        }
+
+        .description-block h3 {
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .description-block p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .back-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.7rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Галерея */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 10px;
+            aspect-ratio: 4/3;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Звуки */
+        .sounds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .sound-card {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .sound-card h3 {
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        .sound-card p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .sound-card audio {
+            width: 100%;
+        }
+
+        /* Подвал */
+        .footer {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .no-results-message {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .no-results-message.show {
+            display: block;
+        }
+
+        .no-results-message h3 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            .nav {
+                width: 100%;
+                justify-content: center;
+            }
+            .search-container {
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="logo" onclick="openHome()">AutoMuseum</div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Поиск: марка, год, страна..."
+                oninput="filterCars()"
+            >
+            <span class="search-results-count" id="resultsCount"></span>
+        </div>
+
+        <nav class="nav">
+            <button onclick="openHome()">Главная</button>
+            <button onclick="openHomeAndCatalog()">Каталог</button>
+        </nav>
+    </header>
+
+    <!-- Главная страница -->
+    <main id="homePage" class="page active">
+
+        <section class="hero">
+            <h1>Легенды автопрома</h1>
+            <p>
+                Цифровой музей классических автомобилей. Исследуйте историю,
+                технические характеристики и послушайте звучание легендарных моторов.
+            </p>
+            <button class="btn-primary" onclick="scrollToCatalog()">
+                Открыть каталог
+            </button>
+        </section>
+
+        <!-- Каталог -->
+        <section id="catalog" class="section">
+            <h2 class="section-heading">Каталог</h2>
+            <p class="section-description">
+                Коллекция легендарных автомобилей XX века. Нажмите на карточку,
+                чтобы узнать подробности и увидеть 3D-модель.
+            </p>
+
+            <div class="catalog-grid" id="catalogGrid">
+                <!-- Карточки генерируются JavaScript -->
+            </div>
+
+            <div class="no-results-message" id="noResults">
+                <h3>Ничего не найдено</h3>
+                <p>Попробуйте изменить поисковый запрос.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Страница машины (динамически заполняется) -->
+    <main id="carDetailPage" class="page">
+        <div class="section" style="padding-top: 2rem;">
+            <button class="back-btn" onclick="openHome()">← Назад в каталог</button>
+            <div id="carDetailContent"></div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 <strong>AutoMuseum</strong> — цифровой музей автомобилей</p>
+    </footer>
+
+    <!-- Three.js для 3D моделей -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // ===== ДАННЫЕ О МАШИНАХ =====
+        const carsData = [
+            {
+                id: 'ferrari-f40',
+                name: 'Ferrari F40',
+                year: 1987,
+                country: 'Италия',
+                tagline: 'Последний автомобиль, одобренный Энцо Феррари лично.',
+                description: 'Ferrari F40 — легендарный суперкар, созданный к 40-летию компании Ferrari. Это был последний автомобиль, который лично одобрил Энцо Феррари перед своей смертью. Машина стала символом эпохи — с её агрессивным дизайном, турбированным V8 и минималистичным салоном без лишних удобств.',
+                keywords: ['ferrari', 'f40', 'феррари', 'италия', 'суперкар', 'v8', 'турбо', 'энцо'],
+                color: 0xd4142a,
+                specs: {
+                    engine: 'V8 Twin-Turbo',
+                    power: '478 л.с.',
+                    speed: '324 км/ч',
+                    acceleration: '3.8 с',
+                    weight: '1100 кг',
+                    production: '1311 шт.'
+                },
+                shape: 'supercar'
+            },
+            {
+                id: 'lamborghini-miura',
+                name: 'Lamborghini Miura',
+                year: 1966,
+                country: 'Италия',
+                tagline: 'Первый суперкар в истории автомобилестроения.',
+                description: 'Lamborghini Miura — автомобиль, который ввёл термин "суперкар" в автомобильный лексикон. Среднемоторная компоновка, дизайн Марчелло Гандини и мощный V12 сделали его иконой 60-х годов. Miura задавал стандарты для всех последующих суперкаров.',
+                keywords: ['lamborghini', 'миура', 'миура', 'италия', 'суперкар', 'v12', 'гандини', 'бертон'],
+                color: 0xf5a623,
+                specs: {
+                    engine: 'V12',
+                    power: '370 л.с.',
+                    speed: '280 км/ч',
+                    acceleration: '6.7 с',
+                    weight: '1250 кг',
+                    production: '764 шт.'
+                },
+                shape: 'classic-supercar'
+            },
+            {
+                id: 'porsche-911-rs',
+                name: 'Porsche 911 Carrera RS',
+                year: 1973,
+                country: 'Германия',
+                tagline: 'Идеальный баланс мощности и лёгкости.',
+                description: 'Porsche 911 Carrera RS 2.7 — один из самых желанных Porsche всех времён. Созданный для омологации в гонках, он сочетает заднемоторную компоновку, облегчённый кузов и знаменитый "утиный хвост". Эта машина определила ДНК всех последующих 911-х.',
+                keywords: ['porsche', 'порше', '911', 'carrera', 'rs', 'германия', 'боксер', 'заднемоторный'],
+                color: 0xffffff,
+                specs: {
+                    engine: 'Flat-6',
+                    power: '210 л.с.',
+                    speed: '240 км/ч',
+                    acceleration: '5.8 с',
+                    weight: '960 кг',
+                    production: '1580 шт.'
+                },
+                shape: 'classic-porsche'
+            },
+            {
+                id: 'ford-gt40',
+                name: 'Ford GT40',
+                year: 1966,
+                country: 'США',
+                tagline: 'Американская месть итальянской гордыне.',
+                description: 'Ford GT40 — гоночный автомобиль, созданный с единственной целью: победить Ferrari на 24 часах Ле-Мана. В 1966 году GT40 занял первые три места, положив конец доминированию Ferrari. История этой победы рассказана в фильме "Le Mans 66".',
+                keywords: ['ford', 'форд', 'gt40', 'сша', 'америка', 'ле-ман', 'гонки', 'v8'],
+                color: 0x1e5aa8,
+                specs: {
+                    engine: 'V8',
+                    power: '485 л.с.',
+                    speed: '340 км/ч',
+                    acceleration: '4.5 с',
+                    weight: '1020 кг',
+                    production: '105 шт.'
+                },
+                shape: 'race-car'
+            },
+            {
+                id: 'jaguar-e-type',
+                name: 'Jaguar E-Type',
+                year: 1961,
+                country: 'Великобритания',
+                tagline: 'Самый красивый автомобиль в мире.',
+                description: 'Jaguar E-Type — британский спортивный автомобиль, который Энцо Феррари назвал "самым красивым автомобилем в мире". Длинные линии капота, изящные формы и выдающаяся для своего времени динамика сделали E-Type символом элегантности 60-х.',
+                keywords: ['jaguar', 'ягуар', 'e-type', 'e type', 'британия', 'англия', 'roadster', 'классика'],
+                color: 0x1a6b3c,
+                specs: {
+                    engine: 'Inline-6',
+                    power: '265 л.с.',
+                    speed: '241 км/ч',
+                    acceleration: '6.9 с',
+                    weight: '1220 кг',
+                    production: '72507 шт.'
+                },
+                shape: 'roadster'
+            }
+        ];
+
+        // ===== ГЕНЕРАЦИЯ КАТАЛОГА =====
+        function renderCatalog() {
+            const grid = document.getElementById('catalogGrid');
+            grid.innerHTML = '';
+
+            carsData.forEach(car => {
+                const card = document.createElement('div');
+                card.className = 'car-card';
+                card.dataset.id = car.id;
+                card.dataset.searchText = [
+                    car.name,
+                    car.year,
+                    car.country,
+                    car.tagline,
+                    car.description,
+                    ...car.keywords
+                ].join(' ').toLowerCase();
+
+                card.onclick = () => openCarDetail(car.id);
+                card.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openCarDetail(car.id);
+                    }
+                };
+                card.tabIndex = 0;
+
+                card.innerHTML = `
+                    <div class="car-3d-container" id="preview-${car.id}"></div>
+                    <div class="car-info">
+                        <h3 class="car-name">${car.name}</h3>
+                        <div class="car-year">${car.year} • ${car.country}</div>
+                        <p class="car-description">${car.tagline}</p>
+                        <div class="car-specs-mini">
+                            <div class="spec-mini">
+                                <span class="spec-mini-label">Мощность</span>
+                                <span class="spec-mini-value">${car.specs.power}</span>
+                            </div>
+                            <div class="spec-mini">
+                                <span class="spec-mini-label">Макс. скорость</span>
+                                <span class="spec-mini-value">${car.specs.speed}</span>
+                            </div>
+                        </div>
+                        <button class="view-btn">Подробнее →</button>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            // Инициализация 3D-превью
+            setTimeout(() => {
+                carsData.forEach(car => {
+                    initCarPreview(car.id, car.shape, car.color);
+                });
+            }, 100);
+        }
+
+        // ===== ПОИСК =====
+        function filterCars() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.car-card');
+            const noResults = document.getElementById('noResults');
+            const countEl = document.getElementById('resultsCount');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const text = card.dataset.searchText;
+                if (!query || text.includes(query)) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            if (query) {
+                countEl.textContent = `${visibleCount} из ${carsData.length}`;
+                noResults.classList.toggle('show', visibleCount === 0);
+            } else {
+                countEl.textContent = '';
+                noResults.classList.remove('show');
+            }
+        }
+
+        // ===== НАВИГАЦИЯ =====
+        function openHome() {
+            document.getElementById('carDetailPage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+            document.title = 'Автомузей — коллекция';
+            window.scrollTo(0, 0);
+        }
+
+        function openHomeAndCatalog() {
+            document.getElementById('carDetailPage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+            document.title = 'Автомузей — каталог';
+            setTimeout(() => {
+                document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+            }, 50);
+        }
+
+        function scrollToCatalog() {
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ===== СТРАНИЦА МАШИНЫ =====
+        function openCarDetail(carId) {
+            const car = carsData.find(c => c.id === carId);
+            if (!car) return;
+
+            const content = document.getElementById('carDetailContent');
+            content.innerHTML = `
+                <div class="car-detail-hero">
+                    <h1>${car.name}</h1>
+                    <div class="year">${car.year} • ${car.country}</div>
+                    <p class="tagline">${car.tagline}</p>
+                </div>
+
+                <div class="detail-3d" id="detail-3d-${car.id}"></div>
+
+                <div class="specs-grid">
+                    <div class="spec-card">
+                        <span class="spec-value">${car.specs.engine}</span>
+                        <span class="spec-label">Двигатель</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-value">${car.specs.power}</span>
+                        <span class="spec-label">Мощность</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-value">${car.specs.speed}</span>
+                        <span class="spec-label">Макс. скорость</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-value">${car.specs.acceleration}</span>
+                        <span class="spec-label">0-100 км/ч</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-value">${car.specs.weight}</span>
+                        <span class="spec-label">Снаряжённая масса</span>
+                    </div>
+                    <div class="spec-card">
+                        <span class="spec-value">${car.specs.production}</span>
+                        <span class="spec-label">Выпущено</span>
+                    </div>
+                </div>
+
+                <div class="description-block">
+                    <h3>Об автомобиле</h3>
+                    <p>${car.description}</p>
+                </div>
+            `;
+
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('carDetailPage').classList.add('active');
+            document.title = `${car.name} — Автомузей`;
+            window.scrollTo(0, 0);
+
+            setTimeout(() => {
+                initCarDetail3D(car.id, car.shape, car.color);
+            }, 100);
+        }
+
+        // ===== 3D МОДЕЛИ (Three.js) =====
+        function createCarModel(shape, color) {
+            const group = new THREE.Group();
+
+            const bodyMaterial = new THREE.MeshPhongMaterial({
+                color: color,
+                shininess: 100,
+                specular: 0x444444
+            });
+            const glassMaterial = new THREE.MeshPhongMaterial({
+                color: 0x111111,
+                shininess: 200,
+                specular: 0xffffff,
+                transparent: true,
+                opacity: 0.7
+            });
+            const wheelMaterial = new THREE.MeshPhongMaterial({
+                color: 0x1a1a1a,
+                shininess: 30
+            });
+            const chromeMaterial = new THREE.MeshPhongMaterial({
+                color: 0xcccccc,
+                shininess: 200,
+                specular: 0xffffff
+            });
+
+            // Функция для создания колеса
+            function createWheel(x, y, z) {
+                const wheelGroup = new THREE.Group();
+                const tire = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.35, 0.35, 0.25, 24),
+                    wheelMaterial
+                );
+                tire.rotation.z = Math.PI / 2;
+                wheelGroup.add(tire);
+
+                const rim = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.2, 0.2, 0.26, 16),
+                    chromeMaterial
+                );
+                rim.rotation.z = Math.PI / 2;
+                wheelGroup.add(rim);
+
+                wheelGroup.position.set(x, y, z);
+                return wheelGroup;
+            }
+
+            let body, cabin;
+
+            switch(shape) {
+                case 'supercar': // Ferrari F40
+                    body = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.5, 0.6, 1.6),
+                        bodyMaterial
+                    );
+                    body.position.y = 0.3;
+                    group.add(body);
+
+                    // Клиновидный нос
+                    const nose = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.2, 0.4, 1.5),
+                        bodyMaterial
+                    );
+                    nose.position.set(1.8, 0.2, 0);
+                    nose.rotation.z = -0.15;
+                    group.add(nose);
+
+                    // Кабина
+                    cabin = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.4, 0.5, 1.4),
+                        glassMaterial
+                    );
+                    cabin.position.set(-0.2, 0.85, 0);
+                    group.add(cabin);
+
+                    // Заднее антикрыло
+                    const wing = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.1, 0.4, 1.7),
+                        bodyMaterial
+                    );
+                    wing.position.set(-1.7, 1.0, 0);
+                    group.add(wing);
+
+                    // Спойлер
+                    const spoiler = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.6, 0.05, 1.7),
+                        bodyMaterial
+                    );
+                    spoiler.position.set(-1.7, 1.2, 0);
+                    group.add(spoiler);
+                    break;
+
+                case 'classic-supercar': // Lamborghini Miura
+                    body = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.6, 0.55, 1.55),
+                        bodyMaterial
+                    );
+                    body.position.y = 0.3;
+                    group.add(body);
+
+                    // Очень низкий нос
+                    const nose2 = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.5, 0.35, 1.5),
+                        bodyMaterial
+                    );
+                    nose2.position.set(1.6, 0.15, 0);
+                    nose2.rotation.z = -0.1;
+                    group.add(nose2);
+
+                    // Округлая кабина (сфера)
+                    cabin = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.7, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+                        glassMaterial
+                    );
+                    cabin.position.set(-0.1, 0.55, 0);
+                    cabin.scale.set(1.3, 0.8, 1);
+                    group.add(cabin);
+
+                    // Задняя часть
+                    const rear = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.2, 0.4, 1.5),
+                        bodyMaterial
+                    );
+                    rear.position.set(-1.5, 0.25, 0);
+                    group.add(rear);
+                    break;
+
+                case 'classic-porsche': // Porsche 911
+                    body = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.2, 0.6, 1.5),
+                        bodyMaterial
+                    );
+                    body.position.y = 0.3;
+                    group.add(body);
+
+                    // Характерный покатый зад
+                    const rearSlope = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.0, 0.5, 1.5),
+                        bodyMaterial
+                    );
+                    rearSlope.position.set(-1.3, 0.55, 0);
+                    rearSlope.rotation.z = 0.2;
+                    group.add(rearSlope);
+
+                    // Кабина
+                    cabin = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.3, 0.55, 1.4),
+                        glassMaterial
+                    );
+                    cabin.position.set(-0.3, 0.85, 0);
+                    group.add(cabin);
+
+                    // "Утиный хвост"
+                    const ducktail = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.3, 0.08, 1.5),
+                        bodyMaterial
+                    );
+                    ducktail.position.set(-1.6, 0.9, 0);
+                    group.add(ducktail);
+                    break;
+
+                case 'race-car': // Ford GT40
+                    body = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.8, 0.45, 1.6),
+                        bodyMaterial
+                    );
+                    body.position.y = 0.25;
+                    group.add(body);
+
+                    // Очень низкий нос
+                    const nose3 = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.3, 0.3, 1.5),
+                        bodyMaterial
+                    );
+                    nose3.position.set(1.8, 0.15, 0);
+                    nose3.rotation.z = -0.08;
+                    group.add(nose3);
+
+                    // Низкая кабина
+                    cabin = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.2, 0.4, 1.3),
+                        glassMaterial
+                    );
+                    cabin.position.set(-0.1, 0.65, 0);
+                    group.add(cabin);
+
+                    // Задний диффузор
+                    const rear3 = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.0, 0.35, 1.5),
+                        bodyMaterial
+                    );
+                    rear3.position.set(-1.6, 0.2, 0);
+                    group.add(rear3);
+                    break;
+
+                case 'roadster': // Jaguar E-Type
+                    body = new THREE.Mesh(
+                        new THREE.BoxGeometry(3.8, 0.55, 1.5),
+                        bodyMaterial
+                    );
+                    body.position.y = 0.3;
+                    group.add(body);
+
+                    // Длинный капот
+                    const longNose = new THREE.Mesh(
+                        new THREE.BoxGeometry(2.0, 0.4, 1.45),
+                        bodyMaterial
+                    );
+                    longNose.position.set(1.5, 0.25, 0);
+                    longNose.rotation.z = -0.05;
+                    group.add(longNose);
+
+                    // Маленькая кабина (roadster)
+                    cabin = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.9, 0.4, 1.3),
+                        glassMaterial
+                    );
+                    cabin.position.set(-0.2, 0.75, 0);
+                    group.add(cabin);
+
+                    // Плавный зад
+                    const rear4 = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.2, 0.4, 1.45),
+                        bodyMaterial
+                    );
+                    rear4.position.set(-1.5, 0.3, 0);
+                    group.add(rear4);
+                    break;
+            }
+
+            // Колёса для всех
+            const wheelPositions = [
+                [1.2, 0, 0.85],
+                [1.2, 0, -0.85],
+                [-1.2, 0, 0.85],
+                [-1.2, 0, -0.85]
+            ];
+            wheelPositions.forEach(pos => {
+                group.add(createWheel(...pos));
+            });
+
+            return group;
+        }
+
+        function initCarPreview(carId, shape, color) {
+            const container = document.getElementById(`preview-${carId}`);
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(
+                45,
+                container.clientWidth / container.clientHeight,
+                0.1,
+                100
+            );
+            camera.position.set(4, 2.5, 4);
+            camera.lookAt(0, 0.3, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Освещение
+            const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1);
+            keyLight.position.set(5, 5, 5);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xd4142a, 0.3);
+            fillLight.position.set(-5, 2, -5);
+            scene.add(fillLight);
+
+            // Пол
+            const floor = new THREE.Mesh(
+                new THREE.CircleGeometry(3, 32),
+                new THREE.MeshPhongMaterial({ color: 0x1a1a24 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = -0.35;
+            scene.add(floor);
+
+            const car = createCarModel(shape, color);
+            scene.add(car);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                car.rotation.y += 0.008;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Ресайз
+            const resizeObserver = new ResizeObserver(() => {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+            resizeObserver.observe(container);
+        }
+
+        function initCarDetail3D(carId, shape, color) {
+            const container = document.getElementById(`detail-3d-${carId}`);
+            if (!container) return;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(
+                45,
+                container.clientWidth / container.clientHeight,
+                0.1,
+                100
+            );
+            camera.position.set(5, 3, 5);
+            camera.lookAt(0, 0.3, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Освещение
+            const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            keyLight.position.set(5, 8, 5);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xd4142a, 0.4);
+            fillLight.position.set(-5, 2, -5);
+            scene.add(fillLight);
+
+            const backLight = new THREE.DirectionalLight(0x4488ff, 0.3);
+            backLight.position.set(0, 3, -8);
+            scene.add(backLight);
+
+            // Пол с отражением
+            const floor = new THREE.Mesh(
+                new THREE.CircleGeometry(5, 64),
+                new THREE.MeshPhongMaterial({ color: 0x1a1a24, shininess: 50 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = -0.35;
+            scene.add(floor);
+
+            const car = createCarModel(shape, color);
+            scene.add(car);
+
+            // Управление мышью
+            let isDragging = false;
+            let previousMouseX = 0;
+            let rotationY = 0;
+
+            container.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                previousMouseX = e.clientX;
+            });
+            container.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const delta = e.clientX - previousMouseX;
+                    rotationY += delta * 0.01;
+                    car.rotation.y = rotationY;
+                    previousMouseX = e.clientX;
+                }
+            });
+            container.addEventListener('mouseup', () => isDragging = false);
+            container.addEventListener('mouseleave', () => isDragging = false);
+
+            // Авто-вращение если не тянут
+            let autoRotate = true;
+            container.addEventListener('mouseenter', () => autoRotate = false);
+            container.addEventListener('mouseleave', () => autoRotate = true);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                if (autoRotate && !isDragging) {
+                    car.rotation.y += 0.005;
+                    rotationY = car.rotation.y;
+                }
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            const resizeObserver = new ResizeObserver(() => {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+            resizeObserver.observe(container);
+        }
+
+        // ===== ИНИЦИАЛИЗАЦИЯ =====
+        renderCatalog();
+    </script>
+
+</body>
+</html>
